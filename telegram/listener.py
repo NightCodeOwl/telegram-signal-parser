@@ -21,8 +21,13 @@ def register_listener(
     dashboard: Dashboard,
     alerts: AlertManager,
     config: dict,
+    fallback=None,
 ):
-    """Register the NewMessage event handler on the client."""
+    """Register the NewMessage event handler on the client.
+
+    `fallback` is an optional parser.llm_fallback.ClaudeFallback used only for
+    messages the regex classifier can't place.
+    """
 
     filters_cfg = config.get('filters', {})
     allowed_instruments = filters_cfg.get('instruments', [])
@@ -41,6 +46,10 @@ def register_listener(
 
         # Classify
         result = classify(text, timestamp=dt, has_photo=has_photo)
+        llm_audit = None
+        if result is None and fallback is not None:
+            fb = await fallback.classify(text, timestamp=dt, has_photo=has_photo)
+            result, llm_audit = fb.event, fb.audit
 
         # Determine classification label
         if isinstance(result, EntrySignal):
@@ -56,6 +65,13 @@ def register_listener(
 
         # Store raw message
         await db.insert_raw_message(msg_id, dt, text, has_photo, classified)
+        if llm_audit is not None:
+            await db.insert_llm_classification(msg_id, llm_audit)
+            if llm_audit['accepted']:
+                dashboard.flash(
+                    f'[magenta]Claude parsed:[/] {llm_audit["label"]} '
+                    f'({llm_audit["confidence"]:.0%})'
+                )
 
         if result is None:
             return

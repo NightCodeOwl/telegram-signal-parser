@@ -55,3 +55,17 @@ CREATE INDEX IF NOT EXISTS idx_signals_instrument ON signals(instrument);
 CREATE INDEX IF NOT EXISTS idx_signals_datetime ON signals(datetime);
 CREATE INDEX IF NOT EXISTS idx_tp_hits_signal ON tp_hits(signal_id);
 CREATE INDEX IF NOT EXISTS idx_sl_hits_signal ON sl_hits(signal_id);
+
+-- Audit log for the Claude fallback classifier (one row per API call)
+CREATE TABLE IF NOT EXISTS llm_classifications (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    msg_id     INTEGER REFERENCES raw_messages(msg_id),
+    created_at TEXT    NOT NULL,
+    model      TEXT    NOT NULL,
+    label      TEXT,
+    confidence REAL,
+    accepted   INTEGER NOT NULL,
+    reason     TEXT,
+    error      TEXT,
+    raw_json   TEXT
+);

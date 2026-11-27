@@ -131,7 +131,12 @@ async def cmd_live(config: dict, code: str | None = None):
     alerts = AlertManager(config)
 
     # Register listener
-    register_listener(client, channel, db, linker, dashboard, alerts, config)
+    from parser.llm_fallback import ClaudeFallback
+    fallback = ClaudeFallback.from_config(config)
+    if fallback:
+        console.print(f'[green]Claude fallback enabled ({fallback.model}, '
+                      f'min confidence {fallback.min_confidence})[/]')
+    register_listener(client, channel, db, linker, dashboard, alerts, config, fallback=fallback)
 
     # Run with live dashboard
     async def refresh_dashboard(live: Live):

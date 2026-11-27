@@ -24,3 +24,12 @@ export_dir = "exports/"
 
 [backfill]
 html_export_path = "path/to/ChatExport"
+
+[llm]
+# Claude fallback for messages the regex rules can't classify.
+# Needs ANTHROPIC_API_KEY in .env. Every call is logged to llm_classifications.
+enabled = false
+model = "claude-haiku-5-5"
+min_confidence = 0.8      # below this, Claude's answer is ignored
+timeout_s = 10
+max_calls_per_hour = 60   # hard cost cap

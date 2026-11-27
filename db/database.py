@@ -36,6 +36,23 @@ class Database:
         )
         await self._conn.commit()
 
+    async def insert_llm_classification(self, msg_id: int, audit: dict):
+        await self._conn.execute(
+            'INSERT INTO llm_classifications (msg_id, created_at, model, label, confidence, '
+            'accepted, reason, error, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            (msg_id, datetime.now().isoformat(), audit.get('model'), audit.get('label'),
+             audit.get('confidence'), int(bool(audit.get('accepted'))), audit.get('reason'),
+             audit.get('error'), audit.get('raw')),
+        )
+        await self._conn.commit()
+
+    async def get_unclassified_messages(self, limit: int = 1000) -> list[dict]:
+        cur = await self._conn.execute(
+            'SELECT msg_id, datetime, text, has_photo FROM raw_messages '
+            'WHERE classified IS NULL AND text IS NOT NULL AND TRIM(text) != "" '
+            'ORDER BY msg_id DESC LIMIT ?', (limit,))
+        return [dict(r) for r in await cur.fetchall()]
+
     # ── Signals ──────────────────────────────────────────────────
 
     async def insert_signal(self, msg_id: int, dt: datetime, instrument: str,

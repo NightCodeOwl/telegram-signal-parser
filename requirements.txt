@@ -4,3 +4,4 @@ rich>=13.9.0
 plyer>=2.1.0
 python-dotenv>=1.0.0
 tomli>=2.0.0;python_version<"3.11"
+anthropic>=0.40.0
