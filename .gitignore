@@ -1,0 +1,16 @@
+# Secrets — never commit
+.env
+*.session
+*.session-journal
+
+# Local data
+*.db
+*.db-journal
+exports/
+ChatExport*/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/

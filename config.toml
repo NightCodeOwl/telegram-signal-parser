@@ -1,0 +1,26 @@
+[telegram]
+channel_name = "Your Signal Channel"  # exact Telegram channel title
+session_file = "signal_parser.session"
+
+[alerts]
+sound_enabled = true
+toast_enabled = true
+entry_beep_freq = 1000
+entry_beep_ms = 500
+tp_beep_freq = 1500
+tp_beep_ms = 300
+sl_beep_freq = 500
+sl_beep_ms = 800
+
+[filters]
+instruments = []  # empty = all; or ["XAUUSD", "BTCUSD"]
+skip_reentries = false
+skip_risk_taker = false
+
+[export]
+auto_export_csv = true
+auto_export_json = true
+export_dir = "exports/"
+
+[backfill]
+html_export_path = "path/to/ChatExport"
